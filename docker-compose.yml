@@ -1,0 +1,21 @@
+services:
+  blog-receiver:
+    build: .
+    image: aaziko-blog-receiver:latest
+    container_name: aaziko-blog-receiver
+    restart: unless-stopped
+    environment:
+      # Connection to the existing Coolify-managed Mongo (internal Docker network).
+      # The Mongo container is on network "coolify" at 10.0.1.47:27017.
+      MONGO_URI: ${MONGO_URI:?set MONGO_URI in Coolify env}
+      SITE_BLOG_API_KEY: ${SITE_BLOG_API_KEY:?set SITE_BLOG_API_KEY in Coolify env}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://aaziko.com}
+      PORT: "3000"
+    ports:
+      - "3000"
+    networks:
+      - coolify
+
+networks:
+  coolify:
+    external: true
